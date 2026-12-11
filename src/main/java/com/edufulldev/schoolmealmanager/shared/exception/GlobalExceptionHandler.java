@@ -2,6 +2,7 @@ package com.edufulldev.schoolmealmanager.shared.exception;
 
 import com.edufulldev.schoolmealmanager.food.exception.DuplicateFoodCodeException;
 import com.edufulldev.schoolmealmanager.food.exception.FoodNotFoundException;
+import com.edufulldev.schoolmealmanager.mealplan.exception.MealPlanNotFoundException;
 import com.edufulldev.schoolmealmanager.school.exception.DuplicateSchoolCodeException;
 import com.edufulldev.schoolmealmanager.school.exception.SchoolNotFoundException;
 
@@ -182,6 +183,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErro> handleStockMovementNotFound(
             StockMovementNotFoundException ex,
             HttpServletRequest request) {
+
+        return buildResponse(
+                HttpStatus.NOT_FOUND,
+                ex.getMessage(),
+                request,
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(MealPlanNotFoundException.class)
+    public ResponseEntity<ApiErro> handleMealPlanNotFound(
+            MealPlanNotFoundException ex, HttpServletRequest request) {
 
         return buildResponse(
                 HttpStatus.NOT_FOUND,
