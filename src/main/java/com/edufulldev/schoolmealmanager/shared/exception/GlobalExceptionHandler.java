@@ -5,6 +5,7 @@ import com.edufulldev.schoolmealmanager.food.exception.FoodNotFoundException;
 import com.edufulldev.schoolmealmanager.school.exception.DuplicateSchoolCodeException;
 import com.edufulldev.schoolmealmanager.school.exception.SchoolNotFoundException;
 
+import com.edufulldev.schoolmealmanager.stock.exception.StockMovementNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -171,6 +172,19 @@ public class GlobalExceptionHandler {
 
         return buildResponse(
                 HttpStatus.CONFLICT,
+                ex.getMessage(),
+                request,
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(StockMovementNotFoundException.class)
+    public ResponseEntity<ApiErro> handleStockMovementNotFound(
+            StockMovementNotFoundException ex,
+            HttpServletRequest request) {
+
+        return buildResponse(
+                HttpStatus.NOT_FOUND,
                 ex.getMessage(),
                 request,
                 Map.of()
