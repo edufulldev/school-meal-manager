@@ -163,22 +163,17 @@ public class FoodService {
     public FoodStatisticsResponse getStatistics() {
 
         long totalFoods = repository.count();
-
         long activeFoods = repository.countActiveFoodsNative();
-
         long inactiveFoods = repository.countByActive(false);
 
         Map<FoodCategory, Long> foodsByCategory =
                 new EnumMap<>(FoodCategory.class);
 
-        for (FoodCategory category : FoodCategory.values()) {
-
-            long total = repository.countByCategory(category);
-
-            if (total > 0) {
-                foodsByCategory.put(category, total);
-            }
-        }
+        repository.countFoodsGroupedByCategory()
+                .forEach(projetion -> foodsByCategory.put(
+                        FoodCategory.valueOf(projetion.getCategory()),
+                        projetion.getTotal()
+                ));
 
         return new FoodStatisticsResponse(
                 totalFoods,

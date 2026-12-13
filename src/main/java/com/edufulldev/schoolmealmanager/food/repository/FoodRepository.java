@@ -3,6 +3,7 @@ package com.edufulldev.schoolmealmanager.food.repository;
 import com.edufulldev.schoolmealmanager.food.domain.Food;
 import com.edufulldev.schoolmealmanager.food.domain.FoodCategory;
 import com.edufulldev.schoolmealmanager.food.domain.MeasurementUnit;
+import com.edufulldev.schoolmealmanager.food.projection.FoodCategoryCountProjection;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,6 +12,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -49,4 +51,13 @@ public interface FoodRepository extends JpaRepository<Food, UUID> {
         WHERE f.id = :id
         """)
     Optional<Food> findByIdForUpdate(@Param("id") UUID id);
+
+    @Query(value = """
+        SELECT
+            category AS category,
+            COUNT_BIG(*) AS total
+        FROM school_meal.foods
+        GROUP BY category
+        """, nativeQuery = true)
+    List<FoodCategoryCountProjection> countFoodsGroupedByCategory();
 }

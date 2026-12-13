@@ -1,6 +1,7 @@
 package com.edufulldev.schoolmealmanager.stock.service;
 
 import com.edufulldev.schoolmealmanager.food.domain.Food;
+import com.edufulldev.schoolmealmanager.food.domain.MeasurementUnit;
 import com.edufulldev.schoolmealmanager.food.exception.FoodNotFoundException;
 import com.edufulldev.schoolmealmanager.food.repository.FoodRepository;
 import com.edufulldev.schoolmealmanager.stock.domain.entity.StockMovement;
@@ -104,15 +105,22 @@ public class StockService {
     }
 
     public List<StockBalanceResponse> getAllBalances() {
+        log.debug("Retrieving all stock balances");
 
-        log.debug("Calculating all stock balances");
-
-        return foodRepository.findAll()
+        return repository.findAllBalances()
                 .stream()
-                .map(food -> mapper.toBalanceResponse(
-                        food, repository.calculateBalanceNative(food.getId())))
+                .map(projection -> new StockBalanceResponse(
+                        projection.getFoodId(),
+                        projection.getFoodName(),
+                        projection.getFoodCode(),
+                        MeasurementUnit.valueOf(
+                                projection.getMeasurementUnit()
+                        ),
+                        projection.getBalance()
+                ))
                 .toList();
     }
+
     private void validateAvailableStock(
             UUID foodId, BigDecimal requestedQuantity) {
 

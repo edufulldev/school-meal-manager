@@ -6,6 +6,7 @@ import com.edufulldev.schoolmealmanager.mealplan.exception.MealPlanNotFoundExcep
 import com.edufulldev.schoolmealmanager.school.exception.DuplicateSchoolCodeException;
 import com.edufulldev.schoolmealmanager.school.exception.SchoolNotFoundException;
 
+import com.edufulldev.schoolmealmanager.stock.exception.InsufficientStockException;
 import com.edufulldev.schoolmealmanager.stock.exception.StockMovementNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -198,6 +199,19 @@ public class GlobalExceptionHandler {
 
         return buildResponse(
                 HttpStatus.NOT_FOUND,
+                ex.getMessage(),
+                request,
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<ApiErro> handleInsufficientStock(
+            InsufficientStockException ex,
+            HttpServletRequest request) {
+
+        return buildResponse(
+                HttpStatus.CONFLICT,
                 ex.getMessage(),
                 request,
                 Map.of()
